@@ -1,0 +1,153 @@
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Punto de venta · Turno abierto</span>
+    <h1>Registrar venta</h1>
+    <p>Arma el pedido, cobra y el inventario se descuenta solo según la receta de cada producto.</p>
+  </div>
+</div>
+
+<div class="pos">
+  <section>
+    <div class="buscador">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+      <input type="search" id="buscar" placeholder="Buscar producto por nombre…" autocomplete="off">
+    </div>
+
+    <div class="chips" id="chips">
+      <button type="button" class="on" data-cat="">Todos</button>
+      {{#each categorias}}<button type="button" data-cat="{{this}}">{{this}}</button>{{/each}}
+    </div>
+
+    <div class="grid" id="grid">
+      {{#each productos}}
+      <button type="button" class="prod" data-id="{{id}}" data-name="{{nombre}}" data-price="{{precio}}" data-cat="{{categoria}}">
+        <span class="thumb t{{tono}}">{{iniciales nombre}}</span>
+        <span>
+          <span class="prod-name">{{nombre}}</span>
+          <span class="prod-cat">{{categoria}}</span>
+        </span>
+        <span class="prod-pie">
+          <span class="prod-price">{{money precio}}</span>
+          <span class="mas">+</span>
+        </span>
+      </button>
+      {{/each}}
+    </div>
+    <p class="empty" id="sin-resultados" hidden>Ningún producto coincide con la búsqueda.</p>
+    {{#unless productos.length}}<p class="empty">No hay productos activos. Créalos en Productos &amp; Recetas.</p>{{/unless}}
+  </section>
+
+  <aside class="card orden">
+    <div class="orden-head">
+      <div class="n">Orden #{{ordenCorta}}</div>
+      <small>{{user.nombre}} · {{sede}}</small>
+    </div>
+
+    <div class="orden-cuerpo" id="lines"></div>
+
+    <form class="orden-pie" method="post" action="/caja/cobrar" id="cobro">
+      <div class="total"><span>Total a pagar</span><b id="total">$0.00</b></div>
+      <input type="hidden" name="saleId" value="{{saleId}}">
+      <input type="hidden" name="items" id="items" value="[]">
+      <label>Forma de pago
+        <select name="metodoPago">
+          <option value="EFECTIVO">Efectivo</option>
+          <option value="TARJETA">Tarjeta</option>
+          <option value="TRANSFERENCIA">Transferencia</option>
+        </select>
+      </label>
+      <button class="primary big" id="charge" disabled>Cobrar</button>
+      <button type="button" class="ghost big" id="clear">Vaciar pedido</button>
+    </form>
+  </aside>
+</div>
+
+<script>
+(function () {
+  var cart = {};
+  var fmt = new Intl.NumberFormat('es-SV', { style: 'currency', currency: 'USD' });
+  var lines = document.getElementById('lines');
+  var totalEl = document.getElementById('total');
+  var itemsEl = document.getElementById('items');
+  var charge = document.getElementById('charge');
+  var tarjetas = [].slice.call(document.querySelectorAll('.prod'));
+
+  function btn(txt, fn) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = txt; b.onclick = fn;
+    return b;
+  }
+
+  function draw() {
+    var ids = Object.keys(cart), total = 0;
+    lines.textContent = '';
+    if (!ids.length) {
+      var p = document.createElement('p');
+      p.className = 'empty'; p.textContent = 'Toca un producto para agregarlo al pedido.';
+      lines.appendChild(p);
+    }
+    ids.forEach(function (id) {
+      var it = cart[id];
+      total += it.price * it.qty;
+      var row = document.createElement('div'); row.className = 'linea';
+      var izq = document.createElement('div');
+      var nom = document.createElement('div'); nom.className = 'nom'; nom.textContent = it.name;
+      var qty = document.createElement('div'); qty.className = 'qty';
+      qty.appendChild(btn('−', function () { it.qty--; if (it.qty <= 0) delete cart[id]; draw(); }));
+      var n = document.createElement('span'); n.textContent = it.qty; qty.appendChild(n);
+      qty.appendChild(btn('+', function () { it.qty++; draw(); }));
+      izq.appendChild(nom); izq.appendChild(qty);
+      var sub = document.createElement('b'); sub.textContent = fmt.format(it.price * it.qty);
+      row.appendChild(izq); row.appendChild(sub);
+      lines.appendChild(row);
+    });
+    totalEl.textContent = fmt.format(total);
+    itemsEl.value = JSON.stringify(ids.map(function (id) { return { productId: id, cantidad: cart[id].qty }; }));
+    charge.disabled = !ids.length;
+  }
+
+  tarjetas.forEach(function (b) {
+    b.onclick = function () {
+      var id = b.dataset.id;
+      if (!cart[id]) cart[id] = { name: b.dataset.name, price: Number(b.dataset.price), qty: 0 };
+      cart[id].qty++;
+      draw();
+    };
+  });
+
+  // Filtro por categoría y búsqueda, como las fichas del prototipo
+  var catActiva = '';
+  var texto = '';
+  var sinResultados = document.getElementById('sin-resultados');
+
+  function filtrar() {
+    var visibles = 0;
+    tarjetas.forEach(function (b) {
+      var okCat = !catActiva || b.dataset.cat === catActiva;
+      var okTxt = !texto || b.dataset.name.toLowerCase().indexOf(texto) >= 0;
+      var ver = okCat && okTxt;
+      b.hidden = !ver;
+      if (ver) visibles++;
+    });
+    sinResultados.hidden = visibles > 0 || !tarjetas.length;
+  }
+
+  document.getElementById('chips').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-cat]');
+    if (!b) return;
+    this.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); });
+    b.classList.add('on');
+    catActiva = b.dataset.cat;
+    filtrar();
+  });
+  document.getElementById('buscar').addEventListener('input', function () {
+    texto = this.value.trim().toLowerCase();
+    filtrar();
+  });
+
+  document.getElementById('clear').onclick = function () { cart = {}; draw(); };
+  document.getElementById('cobro').addEventListener('submit', function () { charge.disabled = true; });
+  window.addEventListener('pageshow', draw);
+  draw();
+})();
+</script>

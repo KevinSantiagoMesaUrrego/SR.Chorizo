@@ -1,0 +1,93 @@
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Materia prima &amp; bodega</span>
+    <h1>Gestión de inventario &amp; stock de insumos</h1>
+    <p>Niveles de materia prima, umbrales críticos de abastecimiento y registro de entradas y mermas.</p>
+  </div>
+</div>
+
+<div class="cards">
+  <div class="card kpi">
+    <div class="etiqueta">Total insumos registrados</div>
+    <div class="v">{{num total}}</div>
+    <div class="l">Materias primas catalogadas</div>
+  </div>
+  <div class="card kpi {{#if criticos}}alerta{{/if}}">
+    <div class="etiqueta">Alertas de stock crítico</div>
+    <div class="v">{{num criticos}}</div>
+    <div class="l">{{#if criticos}}Bajo el umbral mínimo{{else}}Sin alertas activas{{/if}}</div>
+  </div>
+  <div class="card kpi">
+    <div class="etiqueta">Stock saludable</div>
+    <div class="v">{{num saludables}}</div>
+    <div class="l">En nivel óptimo</div>
+  </div>
+</div>
+
+<div class="cols-3-2">
+  <section class="card">
+    <h2>Existencias</h2>
+    {{#if hayInsumos}}
+      <div class="scroll">{{> stock-table}}</div>
+    {{else}}
+      <p class="empty">Todavía no hay insumos registrados. Crea el primero con el formulario de al lado.</p>
+    {{/if}}
+  </section>
+
+  <section>
+    {{#if hayInsumos}}
+    <form class="card" method="post" action="/inventario/movimientos">
+      <h2>Entrada / merma</h2>
+      <label>Insumo
+        <select name="insumoId" required>
+          {{#each stock}}<option value="{{id}}">{{nombre}} ({{unidad}})</option>{{/each}}
+        </select>
+      </label>
+      <label>Tipo de movimiento
+        <select name="tipo">
+          <option value="ENTRADA">Entrada de proveedor</option>
+          <option value="MERMA">Merma (daño / desperdicio)</option>
+        </select>
+      </label>
+      <label>Cantidad<input name="cantidad" type="number" step="any" min="0.001" required placeholder="0"></label>
+      <label>Proveedor o motivo<input name="nota" maxlength="200" placeholder="Opcional"></label>
+      <button class="primary big">Guardar movimiento</button>
+    </form>
+    {{/if}}
+
+    {{#if esGerente}}
+    <form class="card" method="post" action="/inventario/insumos" style="margin-top:1.25rem">
+      <h2>Nuevo insumo</h2>
+      <p class="hint">Materia prima que luego se usa en las recetas de los productos.</p>
+      <label>Nombre<input name="nombre" required maxlength="80" placeholder="Masa de empanada"></label>
+      <label>Unidad de medida<input name="unidad" list="unidades" required maxlength="20" placeholder="g, ml, unidad"></label>
+      <datalist id="unidades">
+        <option value="unidad"></option><option value="g"></option><option value="ml"></option>
+        <option value="kg"></option><option value="l"></option>
+      </datalist>
+      <label>Stock inicial<input name="stock" type="number" step="any" min="0" value="0" required></label>
+      <label>Stock mínimo (alerta de escasez)<input name="stockMinimo" type="number" step="any" min="0" value="0" required></label>
+      <button class="primary big">Crear insumo</button>
+    </form>
+    {{/if}}
+
+    {{#if movs.length}}
+    <div class="card" style="margin-top:1.25rem">
+      <h2>Últimos movimientos</h2>
+      <div class="scroll">
+        <table>
+          <tr><th>Fecha</th><th>Insumo</th><th>Tipo</th><th class="n">Cant.</th></tr>
+          {{#each movs}}
+          <tr>
+            <td><small>{{datetime fecha}}</small></td>
+            <td>{{insumo}}{{#if nota}}<br><small>{{nota}}</small>{{/if}}</td>
+            <td><span class="badge {{#if esMerma}}aviso{{else}}ok{{/if}}">{{tipo}}</span></td>
+            <td class="n">{{num cantidad}}</td>
+          </tr>
+          {{/each}}
+        </table>
+      </div>
+    </div>
+    {{/if}}
+  </section>
+</div>

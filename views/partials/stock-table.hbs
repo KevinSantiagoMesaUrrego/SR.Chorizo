@@ -1,0 +1,25 @@
+<table>
+  <tr>
+    <th>Insumo / ingrediente</th>
+    <th class="n">Cantidad en stock</th>
+    <th>Unidad</th>
+    <th>Estado</th>
+  </tr>
+  {{#each stock}}
+  <tr>
+    <td>
+      <span class="insumo-cel">
+        <span class="pico">{{iniciales nombre}}</span>
+        <span>{{nombre}}</span>
+      </span>
+    </td>
+    <td class="n">
+      {{num stock}}
+      <div class="barra {{#if critico}}bajo{{/if}}"><i style="width:{{pct stock stockMinimo}}%"></i></div>
+      <small>Mín. {{num stockMinimo}}</small>
+    </td>
+    <td>{{unidad}}</td>
+    <td><span class="badge {{#if critico}}crit{{else}}ok{{/if}}">{{#if critico}}Crítico · reordenar{{else}}Nivel óptimo{{/if}}</span></td>
+  </tr>
+  {{/each}}
+</table>
