@@ -1,0 +1,35 @@
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Consolidado ejecutivo · Sincronizado en tiempo real</span>
+    <h1>Dashboard gerencial &amp; control operativo</h1>
+    <p>Supervisión de la operación en El Salvador desde la gerencia en Colombia: ventas del día y niveles de stock crítico.</p>
+  </div>
+  <div class="acciones"><span class="vivo" id="live">conectando…</span></div>
+</div>
+
+<div id="panel-body">{{> panel-body}}</div>
+
+<script>
+// Tiempo real (HU05): el servidor avisa por SSE y se vuelve a pedir el fragmento ya renderizado.
+(function () {
+  var body = document.getElementById('panel-body');
+  var live = document.getElementById('live');
+  var timer = null;
+
+  function refresh() {
+    clearTimeout(timer);
+    timer = setTimeout(function () {
+      fetch('/panel/parcial', { credentials: 'same-origin' })
+        .then(function (r) { if (r.redirected || !r.ok) { location.reload(); return null; } return r.text(); })
+        .then(function (html) { if (html !== null) body.innerHTML = html; });
+    }, 150);
+  }
+
+  var es = new EventSource('/api/dashboard/stream');
+  es.onopen = function () { live.textContent = 'En vivo'; live.classList.add('on'); };
+  es.onerror = function () { live.textContent = 'Reconectando…'; live.classList.remove('on'); };
+  es.addEventListener('sale.created', refresh);
+  es.addEventListener('inventory.changed', refresh);
+  window.addEventListener('pagehide', function () { es.close(); });
+})();
+</script>

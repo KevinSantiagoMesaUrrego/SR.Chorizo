@@ -1,0 +1,29 @@
+<header class="topbar">
+  <span class="chip-info">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/></svg>
+    {{sede}}
+  </span>
+  <span class="chip-info">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    <span id="reloj" data-tz="{{tz}}">—</span>
+  </span>
+  <div class="derecha">
+    <span class="quien-top">
+      <b>{{user.nombre}}</b>
+      <span>{{rol user.role}}</span>
+    </span>
+  </div>
+</header>
+<script>
+  (function () {
+    var el = document.getElementById('reloj');
+    function tic() {
+      // Hora de la sede: la gerencia en Colombia ve la hora de El Salvador, no la suya.
+      el.textContent = new Date().toLocaleTimeString('es-SV', {
+        hour: '2-digit', minute: '2-digit', timeZone: el.dataset.tz,
+      });
+    }
+    tic();
+    setInterval(tic, 30000);
+  })();
+</script>

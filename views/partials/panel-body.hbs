@@ -1,0 +1,69 @@
+<div class="cards">
+  <div class="card kpi">
+    <div class="etiqueta">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 6.5C17 4.6 14.8 4 12 4S7 4.9 7 7s2.5 2.8 5 3.3 5 1.2 5 3.4-2.2 3.3-5 3.3-5-.9-5-2.8"/></svg>
+      Ventas del día
+    </div>
+    <div class="v">{{money summary.ingresos}}</div>
+    <div class="l">Ingresos acumulados · {{summary.fecha}}</div>
+  </div>
+
+  <div class="card kpi">
+    <div class="etiqueta">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/></svg>
+      Órdenes totales
+    </div>
+    <div class="v">{{num summary.ventas}}</div>
+    <div class="l">Ventas completadas hoy</div>
+  </div>
+
+  <div class="card kpi">
+    <div class="etiqueta">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+      Ticket promedio
+    </div>
+    <div class="v">{{money summary.ticketPromedio}}</div>
+    <div class="l">Por orden cobrada</div>
+  </div>
+
+  <div class="card kpi {{#if criticos}}alerta{{/if}}">
+    <div class="etiqueta">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+      Alertas de stock
+    </div>
+    <div class="v">{{num criticos}}</div>
+    <div class="l">{{#if criticos}}Insumos bajo el mínimo{{else}}Todo el inventario en nivel óptimo{{/if}}</div>
+  </div>
+</div>
+
+<div class="cols-3-2">
+  <section class="card">
+    <h2>Ventas de hoy</h2>
+    {{#if ventas.length}}
+    <div class="scroll">
+      <table>
+        <tr><th>Hora</th><th>Detalle</th><th>Pago</th><th class="n">Total</th></tr>
+        {{#each ventas}}
+        <tr>
+          <td>{{hora}}</td>
+          <td>{{detalle}}<br><small>{{cajero}}</small></td>
+          <td><span class="badge">{{metodoPago}}</span></td>
+          <td class="n"><b>{{money total}}</b></td>
+        </tr>
+        {{/each}}
+      </table>
+    </div>
+    {{else}}
+    <p class="empty">Aún no hay ventas hoy. Cuando la caja en El Salvador cobre, aparecerá aquí sin recargar.</p>
+    {{/if}}
+  </section>
+
+  <section class="card">
+    <h2>Existencias</h2>
+    {{#if stock.length}}
+      <div class="scroll">{{> stock-table}}</div>
+    {{else}}
+      <p class="empty">Todavía no hay insumos registrados.</p>
+    {{/if}}
+  </section>
+</div>

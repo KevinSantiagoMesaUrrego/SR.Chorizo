@@ -1,0 +1,125 @@
+<div class="page-head">
+  <div>
+    <span class="eyebrow">Catálogo &amp; recetas</span>
+    <h1>Productos del punto de venta</h1>
+    <p>Lo que ve el cajero como botón, y los insumos que cada venta descuenta del inventario.</p>
+  </div>
+</div>
+
+<div class="cols-3-2">
+
+  <section class="card">
+    <h2>Catálogo</h2>
+    {{#if productos.length}}
+      <div class="scroll">
+        <table>
+          <tr><th>Producto</th><th class="n">Precio</th><th>Receta</th><th>Estado</th></tr>
+          {{#each productos}}
+          <tr class="{{#unless activo}}inactivo{{/unless}}">
+            <td>
+              <span class="insumo-cel">
+                <span class="pico">
+                  {{#if (fotoProducto nombre)}}
+                    <img src="{{fotoProducto nombre}}" alt="{{nombre}}" loading="lazy">
+                  {{else}}
+                    {{iniciales nombre}}
+                  {{/if}}
+                </span>
+                <span>{{nombre}}{{#if categoria}}<br><small>{{categoria}}</small>{{/if}}</span>
+              </span>
+            </td>
+            <td class="n"><b>{{money precio}}</b></td>
+            <td><small>{{#if receta}}{{receta}}{{else}}Sin receta: no descuenta inventario{{/if}}</small></td>
+            <td>
+              {{#if activo}}
+                <form method="post" action="/productos/{{id}}/desactivar"><button class="ghost chico">Retirar</button></form>
+              {{else}}
+                <form method="post" action="/productos/{{id}}/activar"><button class="ghost chico">Reactivar</button></form>
+              {{/if}}
+            </td>
+          </tr>
+          {{/each}}
+        </table>
+      </div>
+    {{else}}
+      <p class="empty">Todavía no hay productos. Crea el primero con el formulario de al lado.</p>
+    {{/if}}
+  </section>
+
+  <section>
+    <form class="card" method="post" action="/productos" id="form-producto">
+      <h2>Nuevo producto</h2>
+
+      <label>Nombre<input name="nombre" required maxlength="80" placeholder="Empanada de carne"></label>
+      <label>Categoría<input name="categoria" list="categorias" maxlength="40" placeholder="Platos, Bebidas, Entradas…"></label>
+      <datalist id="categorias">
+        {{#each categorias}}<option value="{{this}}"></option>{{/each}}
+      </datalist>
+      <label>Precio de venta<input name="precio" type="number" step="0.01" min="0" required placeholder="1.25"></label>
+
+      <h2 style="margin-top:1.5rem">Receta</h2>
+      {{#if hayInsumos}}
+        <p class="hint">Lo que se descuenta del inventario cada vez que se vende una unidad.</p>
+        <div id="filas"></div>
+        <button type="button" class="ghost chico" id="agregar">+ Agregar insumo</button>
+      {{else}}
+        <p class="hint">Todavía no hay insumos. Créalos en <a href="/inventario">Inventario &amp; Stock</a> para poder armar la receta.</p>
+      {{/if}}
+
+      <input type="hidden" name="receta" id="receta" value="[]">
+      <button class="primary big">Guardar producto</button>
+    </form>
+  </section>
+
+</div>
+
+{{#if hayInsumos}}
+<template id="plantilla-fila">
+  <div class="fila-receta">
+    <select class="insumo">
+      {{#each insumos}}<option value="{{id}}" data-unidad="{{unidad}}">{{nombre}}</option>{{/each}}
+    </select>
+    <input class="cantidad" type="number" step="any" min="0.001" placeholder="Cantidad">
+    <span class="unidad"></span>
+    <button type="button" class="ghost chico quitar" aria-label="Quitar insumo">✕</button>
+  </div>
+</template>
+
+<script>
+(function () {
+  var filas = document.getElementById('filas');
+  var plantilla = document.getElementById('plantilla-fila');
+  var oculto = document.getElementById('receta');
+
+  function serializar() {
+    var datos = [];
+    filas.querySelectorAll('.fila-receta').forEach(function (f) {
+      var id = f.querySelector('.insumo').value;
+      var cant = parseFloat(f.querySelector('.cantidad').value);
+      if (id && cant > 0) datos.push({ insumoId: id, cantidad: cant });
+    });
+    oculto.value = JSON.stringify(datos);
+  }
+
+  function pintarUnidad(fila) {
+    var sel = fila.querySelector('.insumo');
+    var opt = sel.options[sel.selectedIndex];
+    fila.querySelector('.unidad').textContent = opt ? opt.dataset.unidad : '';
+  }
+
+  function agregar() {
+    var fila = plantilla.content.firstElementChild.cloneNode(true);
+    fila.querySelector('.insumo').addEventListener('change', function () { pintarUnidad(fila); serializar(); });
+    fila.querySelector('.cantidad').addEventListener('input', serializar);
+    fila.querySelector('.quitar').addEventListener('click', function () { fila.remove(); serializar(); });
+    filas.appendChild(fila);
+    pintarUnidad(fila);
+    serializar();
+  }
+
+  document.getElementById('agregar').addEventListener('click', agregar);
+  document.getElementById('form-producto').addEventListener('submit', serializar);
+  agregar();
+})();
+</script>
+{{/if}}

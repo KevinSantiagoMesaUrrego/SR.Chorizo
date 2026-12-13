@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MER Sr. Chorizón</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --surface: #faf8f5;
+    --text: #221b14;
+    --muted: #6f6256;
+    --border: #e4ddd3;
+    --brand: #b3361b;
+    --accent-bg: #fdf3ef;
+  }
+  :root[data-theme="dark"] {
+    --bg: #15120f;
+    --surface: #1e1a16;
+    --text: #f0e8de;
+    --muted: #a3978a;
+    --border: #322b24;
+    --brand: #e0583a;
+    --accent-bg: #2a1d18;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1rem 4rem; }
+  header { display: flex; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: .5rem; }
+  h1 { font-size: 1.6rem; margin: 0 0 .25rem; color: var(--brand); }
+  .sub { color: var(--muted); margin: 0; }
+  h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  #theme {
+    margin-left: auto; font: inherit; color: inherit; cursor: pointer;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: .45rem .8rem;
+  }
+  figure {
+    margin: 1.5rem 0 0; padding: 1.25rem; overflow-x: auto;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  }
+  figure svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  #fallback { color: var(--muted); padding: 1rem 0; }
+  .tabla { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { width: 100%; min-width: 440px; border-collapse: collapse; font-size: .94rem; }
+  th, td { text-align: left; padding: .55rem .5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em;
+    background: var(--accent-bg); padding: .1rem .35rem; border-radius: 5px;
+  }
+  footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--border); color: var(--muted); font-size: .9rem; }
+  @media print {
+    body { background: #fff; color: #000; }
+    #theme { display: none; }
+    figure { border: none; background: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>Modelo Entidad–Relación</h1>
+      <p class="sub">Sr. Chorizón · Sistema de punto de venta, inventario y panel administrativo</p>
+    </div>
+    <button id="theme" type="button">Modo oscuro</button>
+  </header>
+
+  <figure>
+    <pre class="mermaid" id="diagrama">
+erDiagram
+    USUARIOS {
+        uuid id PK
+        string username UK
+        string nombre
+        string password
+        string rol
+        boolean activo
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    VENTAS {
+        uuid id PK
+        uuid usuario_id FK
+        decimal total_venta
+        string metodo_pago
+        string estado
+        datetime fecha_hora
+    }
+
+    DETALLE_VENTAS {
+        uuid id PK
+        uuid venta_id FK
+        uuid producto_id FK
+        int cantidad_vendida
+        decimal precio_unitario
+        decimal subtotal
+    }
+
+    PRODUCTOS {
+        uuid id PK
+        string nombre UK
+        string categoria
+        decimal precio_venta
+        boolean estado
+    }
+
+    RECETAS {
+        uuid id PK
+        uuid producto_id FK
+        uuid insumo_id FK
+        decimal cantidad_requerida
+    }
+
+    INSUMOS {
+        uuid id PK
+        string nombre UK
+        string unidad_medida
+        decimal stock_actual
+        decimal stock_minimo
+        boolean activo
+    }
+
+    MOVIMIENTOS_INVENTARIO {
+        uuid id PK
+        uuid insumo_id FK
+        uuid usuario_id FK
+        uuid venta_id FK
+        string tipo_movimiento
+        decimal cantidad
+        string observacion
+        datetime fecha_hora
+    }
+
+    USUARIOS ||--o{ VENTAS : realiza
+    USUARIOS ||--o{ MOVIMIENTOS_INVENTARIO : autoriza
+    VENTAS ||--|{ DETALLE_VENTAS : contiene
+    VENTAS ||--o{ MOVIMIENTOS_INVENTARIO : descuenta
+    PRODUCTOS ||--o{ DETALLE_VENTAS : se_factura_en
+    PRODUCTOS ||--|{ RECETAS : se_prepara_con
+    INSUMOS ||--o{ RECETAS : es_usado_en
+    INSUMOS ||--o{ MOVIMIENTOS_INVENTARIO : registra
+    </pre>
+    <p id="fallback" hidden>No se pudo cargar la librería del diagrama. Revisa tu conexión y recarga la página.</p>
+  </figure>
+
+  <h2>Qué resuelve cada entidad</h2>
+  <div class="tabla"><table>
+    <tr><th>Entidad</th><th>Función</th><th>Historia</th></tr>
+    <tr><td><code>USUARIOS</code></td><td>Credenciales y rol; asocia cada venta y movimiento a quien lo hizo</td><td>HU01</td></tr>
+    <tr><td><code>VENTAS</code></td><td>Cabecera del cobro: identificador único, total y estado</td><td>HU02, HU05</td></tr>
+    <tr><td><code>DETALLE_VENTAS</code></td><td>Líneas del pedido, con el precio histórico del momento</td><td>HU02</td></tr>
+    <tr><td><code>PRODUCTOS</code></td><td>Catálogo que alimenta los botones del punto de venta</td><td>HU02</td></tr>
+    <tr><td><code>RECETAS</code></td><td>Cuánto insumo consume una unidad de producto</td><td>HU03</td></tr>
+    <tr><td><code>INSUMOS</code></td><td>Existencias con unidad de medida y umbral de escasez</td><td>HU04, HU06</td></tr>
+    <tr><td><code>MOVIMIENTOS_INVENTARIO</code></td><td>Kardex: entradas, mermas y consumos por venta</td><td>HU03, HU04</td></tr>
+  </table></div>
+
+  <h2>Cambios frente a la versión del prototipo</h2>
+  <div class="tabla"><table>
+    <tr><th>Cambio</th><th>Motivo</th></tr>
+    <tr><td><code>INSUMOS.stock_minimo</code></td><td>HU06 pide marcar el nivel crítico; sin umbral guardado no hay contra qué comparar</td></tr>
+    <tr><td><code>VENTAS.estado</code></td><td>HU03 exige marcar la venta como completada cuando el descuento se aplicó</td></tr>
+    <tr><td><code>VENTAS.metodo_pago</code></td><td>Registro interno del pago: efectivo, tarjeta o transferencia</td></tr>
+    <tr><td><code>PRODUCTOS.categoria</code></td><td>Agrupa los botones del punto de venta para reducir clics</td></tr>
+    <tr><td><code>MOVIMIENTOS_INVENTARIO.venta_id</code></td><td>Permite rastrear qué venta consumió cada insumo; nulo en entradas y mermas</td></tr>
+    <tr><td><code>activo</code> en usuarios e insumos</td><td>Dar de baja sin perder el historial</td></tr>
+    <tr><td>Relación <code>VENTAS → MOVIMIENTOS_INVENTARIO</code></td><td>Hace visible el descuento automático de HU03</td></tr>
+    <tr><td>Llaves primarias <code>uuid</code> en vez de <code>bigint</code></td><td>El identificador único que pide HU02 pasa a ser la llave primaria de la venta</td></tr>
+    <tr><td><code>RECETAS</code> con <code>id</code> propio</td><td>Sustituye la llave compuesta; el par producto–insumo sigue siendo único</td></tr>
+    <tr><td><code>USUARIOS.username</code></td><td>Entrada más rápida en caja que un correo electrónico</td></tr>
+  </table></div>
+
+  <footer>
+    Corporación Universitaria Iberoamericana · Facultad de Ingeniería de Software · Proyecto de software, 2026<br>
+    Mayda Chaparro · Jhoan Sebastián Velandia · Juan Camilo Esguerra · Kevin Santiago Mesa
+  </footer>
+
+</div>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs';
+
+  const source = document.getElementById('diagrama').textContent;
+  const root = document.documentElement;
+  const boton = document.getElementById('theme');
+
+  let oscuro = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  try {
+    const guardado = localStorage.getItem('mer-tema');
+    if (guardado) oscuro = guardado === 'dark';
+  } catch { /* sin almacenamiento disponible */ }
+
+  async function pintar() {
+    root.dataset.theme = oscuro ? 'dark' : 'light';
+    boton.textContent = oscuro ? 'Modo claro' : 'Modo oscuro';
+    mermaid.initialize({ startOnLoad: false, theme: oscuro ? 'dark' : 'default', er: { useMaxWidth: true } });
+    try {
+      const { svg } = await mermaid.render('mer-' + Date.now(), source);
+      document.getElementById('diagrama').innerHTML = svg;
+    } catch (e) {
+      document.getElementById('fallback').hidden = false;
+      console.error(e);
+    }
+  }
+
+  boton.addEventListener('click', () => {
+    oscuro = !oscuro;
+    try { localStorage.setItem('mer-tema', oscuro ? 'dark' : 'light'); } catch { /* sin almacenamiento */ }
+    pintar();
+  });
+
+  pintar();
+</script>
+</body>
+</html>
