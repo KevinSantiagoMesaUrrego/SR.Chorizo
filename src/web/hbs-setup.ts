@@ -25,7 +25,7 @@ export function registerHbs(viewsDir: string) {
   hbs.registerHelper('datetime', (d: string | Date) => fmtDateTime(d));
   hbs.registerHelper('rol', (r: string) => String(r ?? '').replace('_', ' ').toLowerCase());
 
-  /** Iniciales para las fichas de producto e insumo, que en el prototipo llevan foto. */
+  /** Iniciales de respaldo para fichas de producto e insumo sin foto asignada. */
   hbs.registerHelper('iniciales', (texto: string) =>
     String(texto ?? '')
       .split(/\s+/)
@@ -35,6 +35,45 @@ export function registerHbs(viewsDir: string) {
       .join('')
       .toUpperCase() || '·',
   );
+
+  const norm = (s: string) =>
+    String(s ?? '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+
+  /** Imagen libre de derechos en /public/img para productos del menú. */
+  hbs.registerHelper('fotoProducto', (nombre: string) => {
+    const n = norm(nombre);
+    if (n.includes('picada')) return '/img/picada-chorizon.jpg';
+    if (n.includes('chorizo') && n.includes('arepa')) return '/img/chorizo-arepa.jpg';
+    if (n.includes('empanada')) return '/img/empanada-papa.jpg';
+    if (n.includes('gaseosa') || n.includes('bebida') || n.includes('refresco') || n.includes('soda')) {
+      return '/img/gaseosa.jpg';
+    }
+    if (n.includes('chorizo')) return '/img/chorizo-arepa.jpg';
+    if (n.includes('arepa')) return '/img/insumo-arepa.jpg';
+    if (n.includes('papa')) return '/img/insumo-papa-criolla.jpg';
+    if (n.includes('aguacate')) return '/img/insumo-aguacate.jpg';
+    if (n.includes('queso')) return '/img/insumo-queso.jpg';
+    return '';
+  });
+
+  /** Imagen libre de derechos en /public/img para insumos del inventario. */
+  hbs.registerHelper('fotoInsumo', (nombre: string) => {
+    const n = norm(nombre);
+    if (n.includes('masa')) return '/img/insumo-masa.jpg';
+    if (n.includes('chorizo')) return '/img/insumo-chorizo.jpg';
+    if (n.includes('arepa')) return '/img/insumo-arepa.jpg';
+    if (n.includes('papa')) return '/img/insumo-papa-criolla.jpg';
+    if (n.includes('aguacate')) return '/img/insumo-aguacate.jpg';
+    if (n.includes('queso')) return '/img/insumo-queso.jpg';
+    if (n.includes('gaseosa') || n.includes('bebida') || n.includes('refresco') || n.includes('soda')) {
+      return '/img/gaseosa.jpg';
+    }
+    if (n.includes('empanada')) return '/img/empanada-papa.jpg';
+    return '';
+  });
 
   /** Porcentaje de stock sobre el mínimo, acotado a 100, para la barra de nivel. */
   hbs.registerHelper('pct', (actual: number, minimo: number) => {

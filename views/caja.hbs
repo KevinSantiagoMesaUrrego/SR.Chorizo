@@ -21,7 +21,13 @@
     <div class="grid" id="grid">
       {{#each productos}}
       <button type="button" class="prod" data-id="{{id}}" data-name="{{nombre}}" data-price="{{precio}}" data-cat="{{categoria}}">
-        <span class="thumb t{{tono}}">{{iniciales nombre}}</span>
+        <span class="thumb t{{tono}}">
+          {{#if (fotoProducto nombre)}}
+            <img src="{{fotoProducto nombre}}" alt="{{nombre}}" loading="lazy">
+          {{else}}
+            {{iniciales nombre}}
+          {{/if}}
+        </span>
         <span>
           <span class="prod-name">{{nombre}}</span>
           <span class="prod-cat">{{categoria}}</span>

@@ -25,9 +25,9 @@
   </section>
 
   <section class="panel">
-    <form method="post" action="/login">
+    <div class="login-box">
       <h1>Bienvenido de nuevo</h1>
-      <p class="sub">Ingresa tus credenciales para gestionar ventas, inventario y cierres.</p>
+      <p class="sub">Selecciona un usuario para entrar rápido o ingresa tus credenciales.</p>
 
       <div class="sede">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6"/></svg>
@@ -37,10 +37,58 @@
       {{#if ok}}<div class="notice">{{ok}}</div>{{/if}}
       {{#if err}}<div class="error">{{err}}</div>{{/if}}
 
-      <label>Usuario<input name="username" autocomplete="username" required autofocus placeholder="cajero"></label>
-      <label>Contraseña<input name="password" type="password" autocomplete="current-password" required placeholder="••••••••"></label>
-      <button class="primary big">Ingresar a la plataforma →</button>
-    </form>
+      <div class="quick-login">
+        <span class="quick-label">Acceso rápido</span>
+        <div class="quick-list">
+          <form method="post" action="/login">
+            <input type="hidden" name="username" value="gerente">
+            <input type="hidden" name="password" value="Chorizon2026*">
+            <button type="submit" class="quick-user">
+              <span class="avatar">G</span>
+              <span class="info">
+                <b>Gerente</b>
+                <small>Panel, productos, inventario y caja</small>
+              </span>
+              <span class="go">→</span>
+            </button>
+          </form>
+
+          <form method="post" action="/login">
+            <input type="hidden" name="username" value="jefe">
+            <input type="hidden" name="password" value="Chorizon2026*">
+            <button type="submit" class="quick-user">
+              <span class="avatar">J</span>
+              <span class="info">
+                <b>Jefe de Turno</b>
+                <small>Inventario, movimientos y caja</small>
+              </span>
+              <span class="go">→</span>
+            </button>
+          </form>
+
+          <form method="post" action="/login">
+            <input type="hidden" name="username" value="cajero">
+            <input type="hidden" name="password" value="Chorizon2026*">
+            <button type="submit" class="quick-user">
+              <span class="avatar">C</span>
+              <span class="info">
+                <b>Cajero</b>
+                <small>Punto de venta (caja)</small>
+              </span>
+              <span class="go">→</span>
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="login-divider"><span>o ingresa con credenciales</span></div>
+
+      <form method="post" action="/login">
+        <label>Usuario<input name="username" autocomplete="username" required placeholder="cajero"></label>
+        <label>Contraseña<input name="password" type="password" autocomplete="current-password" required placeholder="••••••••"></label>
+        <button class="primary big">Ingresar a la plataforma →</button>
+      </form>
+    </div>
   </section>
 
 </div>

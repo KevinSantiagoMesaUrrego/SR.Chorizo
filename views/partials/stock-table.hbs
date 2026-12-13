@@ -9,7 +9,13 @@
   <tr>
     <td>
       <span class="insumo-cel">
-        <span class="pico">{{iniciales nombre}}</span>
+        <span class="pico">
+          {{#if (fotoInsumo nombre)}}
+            <img src="{{fotoInsumo nombre}}" alt="{{nombre}}" loading="lazy">
+          {{else}}
+            {{iniciales nombre}}
+          {{/if}}
+        </span>
         <span>{{nombre}}</span>
       </span>
     </td>

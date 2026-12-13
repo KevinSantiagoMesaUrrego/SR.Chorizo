@@ -18,7 +18,13 @@
           <tr class="{{#unless activo}}inactivo{{/unless}}">
             <td>
               <span class="insumo-cel">
-                <span class="pico">{{iniciales nombre}}</span>
+                <span class="pico">
+                  {{#if (fotoProducto nombre)}}
+                    <img src="{{fotoProducto nombre}}" alt="{{nombre}}" loading="lazy">
+                  {{else}}
+                    {{iniciales nombre}}
+                  {{/if}}
+                </span>
                 <span>{{nombre}}{{#if categoria}}<br><small>{{categoria}}</small>{{/if}}</span>
               </span>
             </td>
